@@ -1,0 +1,3 @@
+Weather data attribution: Open-Meteo (https://open-meteo.com/), weather data licensed under Creative Commons Attribution 4.0 International (CC BY 4.0). The app requests and presents forecast data and may display separate CAMS-derived air-quality model data.
+
+The Aether Weather TV source code is an independent implementation and is not affiliated with Open-Meteo, Yandex, WeatherAPI, or MET Norway.
