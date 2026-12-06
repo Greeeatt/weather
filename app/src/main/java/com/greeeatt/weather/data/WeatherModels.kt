@@ -100,6 +100,12 @@ data class WeatherData(
     val airQuality: AirQuality?
 )
 
+object WeatherUnits {
+    fun metersPerSecond(kilometersPerHour: Double): Double = kilometersPerHour / 3.6
+
+    fun millimetersOfMercury(hectopascals: Double): Double = hectopascals * 0.750061683
+}
+
 object WeatherText {
     fun description(code: Int?): String = when (code) {
         0 -> "Ясно"

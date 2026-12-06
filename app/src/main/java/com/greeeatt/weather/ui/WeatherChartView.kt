@@ -7,6 +7,7 @@ import android.graphics.Path
 import android.util.AttributeSet
 import android.view.View
 import com.greeeatt.weather.data.HourlyWeather
+import com.greeeatt.weather.data.WeatherUnits
 import kotlin.math.max
 import kotlin.math.min
 
@@ -17,8 +18,8 @@ class WeatherChartView @JvmOverloads constructor(
     enum class Mode(val label: String, val unit: String) {
         TEMPERATURE("Температура", "°"),
         PRECIPITATION("Осадки", "мм"),
-        WIND("Ветер", "км/ч"),
-        PRESSURE("Давление", "гПа")
+        WIND("Ветер", "м/с"),
+        PRESSURE("Давление", "мм рт. ст.")
     }
 
     private var values: List<HourlyWeather> = emptyList()
@@ -87,8 +88,8 @@ class WeatherChartView @JvmOverloads constructor(
             when (mode) {
                 Mode.TEMPERATURE -> point.temperature
                 Mode.PRECIPITATION -> point.precipitation
-                Mode.WIND -> point.windSpeed
-                Mode.PRESSURE -> point.pressure
+                Mode.WIND -> point.windSpeed?.let { WeatherUnits.metersPerSecond(it) }
+                Mode.PRESSURE -> point.pressure?.let { WeatherUnits.millimetersOfMercury(it) }
             }
         }
         val usable = raw.filterNotNull().filter { it.isFinite() }
@@ -152,7 +153,7 @@ class WeatherChartView @JvmOverloads constructor(
         val labels = listOf(high, low + range * 0.66, low + range * 0.33, low)
         labels.forEachIndexed { index, value ->
             val label = when (mode) {
-                Mode.PRESSURE -> value.toInt().toString()
+                Mode.PRESSURE, Mode.WIND -> String.format(java.util.Locale.getDefault(), "%.1f", value)
                 Mode.PRECIPITATION -> String.format(java.util.Locale.getDefault(), "%.1f", value)
                 else -> String.format(java.util.Locale.getDefault(), "%.0f", value)
             }

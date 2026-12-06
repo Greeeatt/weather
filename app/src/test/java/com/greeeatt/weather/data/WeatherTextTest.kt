@@ -15,6 +15,14 @@ class WeatherTextTest {
         assertEquals("Нет описания", WeatherText.description(null))
     }
 
+    @Test fun convertsWindSpeedFromKilometersPerHourToMetersPerSecond() {
+        assertEquals(10.0, WeatherUnits.metersPerSecond(36.0), 0.0001)
+    }
+
+    @Test fun convertsPressureFromHectopascalsToMillimetersOfMercury() {
+        assertEquals(760.0, WeatherUnits.millimetersOfMercury(1013.25), 0.01)
+    }
+
     @Test fun mapsWindDirectionToEightSectors() {
         assertEquals("С", WeatherText.windDirection(0.0))
         assertEquals("В", WeatherText.windDirection(90.0))

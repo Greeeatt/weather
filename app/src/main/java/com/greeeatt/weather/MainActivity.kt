@@ -28,6 +28,7 @@ import com.greeeatt.weather.data.HourlyWeather
 import com.greeeatt.weather.data.OpenMeteoRepository
 import com.greeeatt.weather.data.WeatherData
 import com.greeeatt.weather.data.WeatherText
+import com.greeeatt.weather.data.WeatherUnits
 import com.greeeatt.weather.ui.WeatherChartView
 import org.json.JSONArray
 import org.json.JSONObject
@@ -333,10 +334,10 @@ class MainActivity : Activity() {
         summary.addView(label("ПОКАЗАТЕЛИ СЕЙЧАС", 12f, ACCENT, true))
         addGap(summary, 10)
         val summaryRows = listOf(
-            Triple("ВЕТЕР", current.windSpeed?.let { "${formatNumber(it)} км/ч ${WeatherText.windDirection(current.windDirection)}" } ?: "—", "Порывы ${current.windGusts?.let { "${formatNumber(it)} км/ч" } ?: "—"}"),
+            Triple("ВЕТЕР", "${formatWindSpeed(current.windSpeed)} ${WeatherText.windDirection(current.windDirection)}", "Порывы ${formatWindSpeed(current.windGusts)}"),
             Triple("ВЛАЖНОСТЬ", current.humidity?.let { "${formatNumber(it)}%" } ?: "—", "Облачность ${current.cloudCover?.let { "${formatNumber(it)}%" } ?: "—"}"),
             Triple("ОСАДКИ", current.precipitation?.let { "${formatNumber(it)} мм" } ?: "—", "Вероятность ${nextHour()?.precipitationProbability?.let { "${formatNumber(it)}%" } ?: "—"}"),
-            Triple("ДАВЛЕНИЕ", current.pressure?.let { "${formatNumber(it)} гПа" } ?: "—", "У моря · модельное")
+            Triple("ДАВЛЕНИЕ", formatPressure(current.pressure), "У моря · модельное")
         )
         summaryRows.forEachIndexed { index, triple ->
             if (index > 0) addLine(summary)
@@ -394,7 +395,7 @@ class MainActivity : Activity() {
             row.addView(label("${day.minimum?.let { formatTemperature(it) } ?: "—"}   /   ${day.maximum?.let { formatTemperature(it) } ?: "—"}", 17f, TEXT, true), LinearLayout.LayoutParams(dp(170), -2))
             val rainText = day.precipitation?.let { "${formatNumber(it)} мм" } ?: "—"
             row.addView(label("$rainText\n${day.precipitationProbability?.let { "${formatNumber(it)}%" } ?: "—"}", 13f, ACCENT, true), LinearLayout.LayoutParams(dp(86), -2))
-            row.addView(label("${day.windMaximum?.let { "${formatNumber(it)} км/ч" } ?: "—"}\nУФ ${day.uvMaximum?.let { formatNumber(it) } ?: "—"}", 12f, MUTED, false), LinearLayout.LayoutParams(dp(112), -2))
+            row.addView(label("${formatWindSpeed(day.windMaximum)}\nУФ ${day.uvMaximum?.let { formatNumber(it) } ?: "—"}", 12f, MUTED, false), LinearLayout.LayoutParams(dp(112), -2))
             body.addView(row, LinearLayout.LayoutParams(-1, dp(78)).apply { bottomMargin = dp(7) })
         }
     }
@@ -412,10 +413,10 @@ class MainActivity : Activity() {
             "Ощущаемая температура" to current.feelsLike?.let { "${formatTemperature(it)}" },
             "Относительная влажность" to current.humidity?.let { "${formatNumber(it)}%" },
             "Точка росы" to hour?.dewPoint?.let { "${formatTemperature(it)}" },
-            "Атмосферное давление" to current.pressure?.let { "${formatNumber(it)} гПа" },
-            "Давление у поверхности" to current.surfacePressure?.let { "${formatNumber(it)} гПа" },
-            "Ветер" to current.windSpeed?.let { "${formatNumber(it)} км/ч · ${WeatherText.windDirectionLong(current.windDirection)}" },
-            "Порывы ветра" to current.windGusts?.let { "${formatNumber(it)} км/ч" },
+            "Атмосферное давление" to current.pressure?.let { formatPressure(it) },
+            "Давление у поверхности" to current.surfacePressure?.let { formatPressure(it) },
+            "Ветер" to current.windSpeed?.let { "${formatWindSpeed(it)} · ${WeatherText.windDirectionLong(current.windDirection)}" },
+            "Порывы ветра" to current.windGusts?.let { formatWindSpeed(it) },
             "Облачность" to current.cloudCover?.let { "${formatNumber(it)}%" },
             "Осадки сейчас" to current.precipitation?.let { "${formatNumber(it)} мм" },
             "Вероятность осадков · час" to hour?.precipitationProbability?.let { "${formatNumber(it)}%" },
@@ -632,10 +633,10 @@ class MainActivity : Activity() {
         card.addView(label(point.precipitationProbability?.let { "${formatNumber(it)}% осадки" } ?: "—", 10f, ACCENT, true))
         if (detailed) {
             card.addView(label("Ощущ. ${point.feelsLike?.let { formatTemperature(it) } ?: "—"}", 10f, MUTED, false))
-            card.addView(label("Ветер ${point.windSpeed?.let { "${formatNumber(it)}" } ?: "—"}", 10f, MUTED, false))
+            card.addView(label("Ветер ${formatWindSpeed(point.windSpeed)}", 10f, MUTED, false))
             card.addView(label("Влажн. ${point.humidity?.let { "${formatNumber(it)}%" } ?: "—"}", 10f, MUTED, false))
-            card.addView(label("Порывы ${point.windGusts?.let { "${formatNumber(it)} км/ч" } ?: "—"}", 10f, MUTED, false))
-            card.addView(label("Давл. ${point.pressure?.let { "${formatNumber(it)} гПа" } ?: "—"}", 10f, MUTED, false))
+            card.addView(label("Порывы ${formatWindSpeed(point.windGusts)}", 10f, MUTED, false))
+            card.addView(label("Давл. ${point.pressure?.let { formatPressure(it) } ?: "—"}", 10f, MUTED, false))
             card.addView(label("УФ ${point.uvIndex?.let { formatNumber(it) } ?: "—"} · Видимость ${point.visibility?.let { "${formatNumber(it)} км" } ?: "—"}", 9f, MUTED, false))
             card.addView(label("Облачность ${point.cloudCover?.let { "${formatNumber(it)}%" } ?: "—"} · Осадки ${point.precipitation?.let { "${formatNumber(it)} мм" } ?: "—"}", 9f, MUTED, false))
         }
@@ -983,6 +984,14 @@ class MainActivity : Activity() {
         val start = data.current?.time?.let { currentTime -> data.hourly.indexOfFirst { it.time >= currentTime }.takeIf { it >= 0 } } ?: 0
         return data.hourly.drop(start).take(count)
     }
+
+    private fun formatWindSpeed(value: Double?): String = value?.let {
+        "${formatNumber(WeatherUnits.metersPerSecond(it))} м/с"
+    } ?: "—"
+
+    private fun formatPressure(value: Double?): String = value?.let {
+        "${formatNumber(WeatherUnits.millimetersOfMercury(it))} мм рт. ст."
+    } ?: "—"
 
     private fun formatTemperature(value: Double): String = "${if (value > 0) "+" else ""}${formatNumber(value)}°"
     private fun formatNumber(value: Double): String = if (value.isFinite()) {
