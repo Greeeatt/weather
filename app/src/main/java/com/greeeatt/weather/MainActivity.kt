@@ -739,13 +739,13 @@ class MainActivity : Activity() {
             setOnFocusChangeListener { view, hasFocus ->
                 if (hasFocus) {
                     view.background = roundedBackground(if (selected) 0xFF9BEAF2.toInt() else 0xFF1C3B59.toInt(), 13, ACCENT, 2)
-                    view.setTextColor(TEXT)
+                    (view as TextView).setTextColor(TEXT)
                     view.scaleX = 1.025f
                     view.scaleY = 1.025f
                     lastFocusedTag = tagName
                 } else {
                     view.background = roundedBackground(if (selected) ACCENT else CARD_ALT, 13)
-                    view.setTextColor(if (selected) BG else TEXT)
+                    (view as TextView).setTextColor(if (selected) BG else TEXT)
                     view.scaleX = 1f
                     view.scaleY = 1f
                 }
