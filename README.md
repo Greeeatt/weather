@@ -32,11 +32,11 @@
 
 ## Сборка
 
-Требования: Android Studio с Android SDK Platform 36, JDK 17 и Gradle 8.13. В CI используется Gradle 8.13, устанавливаемый через GitHub Actions.
+Требования: Android Studio с Android SDK Platform 36 и JDK 17. Gradle 8.13 включён через Gradle Wrapper — отдельно устанавливать Gradle не требуется.
 
 ```bash
-gradle testDebugUnitTest
-gradle assembleDebug
+./gradlew :app:testDebugUnitTest
+./gradlew :app:assembleDebug
 ```
 
 APK будет создан здесь:
