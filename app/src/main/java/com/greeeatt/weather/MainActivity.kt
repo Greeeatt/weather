@@ -47,6 +47,7 @@ class MainActivity : Activity() {
     private val mainHandler = Handler(Looper.getMainLooper())
     private lateinit var preferences: SharedPreferences
     private lateinit var root: LinearLayout
+    private var contentScroll: ScrollView? = null
     private var selectedCity: City? = null
     private var weather: WeatherData? = null
     private var favorites = mutableListOf<City>()
@@ -119,7 +120,28 @@ class MainActivity : Activity() {
     override fun onDestroy() {
         io.shutdownNow()
         mainHandler.removeCallbacksAndMessages(null)
+        contentScroll = null
         super.onDestroy()
+    }
+
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (event.action == KeyEvent.ACTION_DOWN &&
+            selectedCity != null &&
+            (selectedSection == "overview" || selectedSection == "days")
+        ) {
+            val scroll = contentScroll
+            val direction = when (event.keyCode) {
+                KeyEvent.KEYCODE_DPAD_DOWN -> 1
+                KeyEvent.KEYCODE_DPAD_UP -> -1
+                else -> 0
+            }
+            if (scroll != null && direction != 0 && scroll.canScrollVertically(direction)) {
+                val distance = maxOf(dp(140), (scroll.height * 0.62f).toInt())
+                scroll.smoothScrollBy(0, direction * distance)
+                return true
+            }
+        }
+        return super.dispatchKeyEvent(event)
     }
 
     @Deprecated("Deprecated in Android API, retained for Android TV Back compatibility")
@@ -168,6 +190,7 @@ class MainActivity : Activity() {
             descendantFocusability = ViewGroup.FOCUS_AFTER_DESCENDANTS
             isFocusable = false
         }
+        contentScroll = scroll
         val body = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(0, dp(4), 0, dp(20))
